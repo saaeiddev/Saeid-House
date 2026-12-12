@@ -155,3 +155,12 @@ button { color: inherit; }
   .room-nav { bottom: 25px; }
   .footer-note { bottom: 7px; }
 }
+
+/* Entered-house state: keep the dollhouse canvas clear for room selection. */
+#app.exploring .intro-card { opacity: 0; transform: translateY(14px); pointer-events: none; }
+#app.exploring .room-card { opacity: 0; transform: translateY(14px); pointer-events: none; }
+#app.exploring .room-nav { opacity: 1; }
+#app.exploring .room-nav .nav-caption { display: flex; }
+@media (max-width: 640px) {
+  #app.exploring .room-nav { bottom: 29px; }
+}
