@@ -942,7 +942,7 @@ const assetTasks = [
   ['gaming desk', 'gamingDesk', 'game', [2.35, 1.25, 1.45], [-0.05, 0.26, -1.18], 0],
   ['racing gaming chair', 'gamingChair', 'game', [1.05, 1.9, 1.05], [-0.05, 0.26, 0.28], 0],
   ['RGB gaming PC tower', 'gamingPc', 'game', [0.9, 1.75, 0.7], [1.48, 0.26, -1.18], 0],
-  ['curved gaming monitor', 'curvedMonitor', 'game', [1.5, 1.0, 0.62], [-0.1, 0.95, -1.55], 0],
+  ['curved gaming monitor', 'curvedMonitor', 'game', [1.5, 1.0, 0.62], [-0.1, 1.05, -1.48], Math.PI],
   ['game console', 'gameConsole', 'game', [0.72, 0.36, 0.66], [0.87, 0.95, -1.14], 0],
   ['disco DJ controller', 'discoDj', 'disco', [1.55, 0.5, 0.68], [0.0, 1.08, -1.48], 0],
   ['mirrored disco ball', 'discoBall', 'disco', [1.05, 1.22, 1.05], [0.0, 1.08, -0.15], 0],
