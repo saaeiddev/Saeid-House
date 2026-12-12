@@ -2,11 +2,12 @@
 
 An interactive 3D dollhouse experience by Amir Saeid Dehghan.
 
-Explore four miniature spaces:
+Explore five miniature spaces:
 - **Game Room** — a gaming setup, custom PC details, collectibles and soft toys.
 - **Disco & Karaoke** — a mirrored disco ball, club lights, speakers, an LED dance floor and an original browser-generated beat.
 - **Workspace** — a creative desk, laptop, bookshelf and warm details.
-- **Bedroom** — a layered bed, bedside furniture and soft lighting.
+- **Bedroom** — a detailed platform bed, textured nightstand and warm bedside lighting.
+- **Garage** — a mechanic workshop with a vehicle lift, rolling tool chest, workbench, tires and a red sports coupe.
 
 ## Experience
 
@@ -14,7 +15,7 @@ Explore four miniature spaces:
 - Select a room from the 3D house or the room navigation.
 - Use **House Overview** to return to the full dollhouse.
 - Music starts after a user interaction in the Disco & Karaoke room.
-- Built with Three.js and GLTF models from 3DAssets.dev. The referenced model library assets are published under CC0.
+- Built with Three.js and detailed GLB models from Mint / Poly Haven. The referenced assets are published under CC0; the vehicle is a generic sports coupe, not a branded Porsche, BMW or Mercedes model.
 
 ## Run locally
 
