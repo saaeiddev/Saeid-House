@@ -690,10 +690,14 @@ function applyRoomModelVisibility() {
   if (allLoaded(['gamingDesk', 'gamingChair', 'gamingPc', 'curvedMonitor', 'gameConsole'])) hideProceduralProps('game');
   if (allLoaded(['workDesk', 'laptop', 'bookcase'])) hideProceduralProps('studio');
   if (allLoaded(['bed', 'nightstand', 'bedLamp'])) hideProceduralProps('bedroom');
-  if (loadedAssetKeys.has('discoDj') || (loadedAssetKeys.has('clubSpeakerLeft') && loadedAssetKeys.has('clubSpeakerRight'))) {
+  const hasDetailedDj = loadedAssetKeys.has('discoDj');
+  const hasDetailedSpeakers = loadedAssetKeys.has('clubSpeakerLeft') && loadedAssetKeys.has('clubSpeakerRight');
+  if (hasDetailedDj || hasDetailedSpeakers) {
     roomGroups.disco.children.forEach((child, index) => {
       if (index < (roomGroups.disco.userData.shellChildCount ?? 0)) return;
-      if (!child.userData.keepWhenDetailed && /controller|club speaker|subwoofer/i.test(child.name)) child.visible = false;
+      const isControllerBlockout = /controller/i.test(child.name);
+      const isSpeakerBlockout = /club speaker|subwoofer/i.test(child.name);
+      if (!child.userData.keepWhenDetailed && ((isControllerBlockout && hasDetailedDj) || (isSpeakerBlockout && hasDetailedSpeakers))) child.visible = false;
     });
   }
   if (loadedAssetKeys.has('discoBall')) {
