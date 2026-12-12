@@ -677,6 +677,8 @@ function createHouseArchitecture() {
   addBox(sharedArchitecture, 'foundation blue accent', [0, -0.305, 0], [9.26, 0.06, 8.42], mat('#819ab1', 0.48, 0.14));
   addBox(sharedArchitecture, 'front foundation trim', [0, 0.02, 4.18], [9.16, 0.14, 0.12], mat('#fffdfa', 0.5, 0.05));
   addBox(sharedArchitecture, 'right foundation trim', [4.58, 0.02, 0], [0.12, 0.14, 8.25], mat('#fffdfa', 0.5, 0.05));
+  // Define shared trim material before building both the original house and the garage annex.
+  const railMat = mat('#e8eced', 0.48, 0.08);
   // Connected annex for the fifth room: a compact garage wing at the front-right of the house.
   addBox(sharedArchitecture, 'garage annex foundation', [2.27, -0.12, 6.18], [4.62, 0.35, 4.45], mat('#d9dfe3', 0.54, 0.06));
   addBox(sharedArchitecture, 'garage annex blue accent', [2.27, -0.305, 6.18], [4.7, 0.06, 4.52], mat('#819ab1', 0.48, 0.14));
@@ -687,7 +689,6 @@ function createHouseArchitecture() {
   addBox(sharedArchitecture, 'garage corner cap', [4.47, 2.49, 8.3], [0.22, 0.09, 0.22], mat('#d99b58', 0.43, 0.1));
 
   // Short exterior rails frame the open, cutaway front and right edges.
-  const railMat = mat('#e8eced', 0.48, 0.08);
   addBox(sharedArchitecture, 'front cutaway sill', [0, 0.42, 4.08], [9.1, 0.22, 0.12], railMat);
   addBox(sharedArchitecture, 'right cutaway sill', [4.48, 0.42, 0], [0.12, 0.22, 8.12], railMat);
 
@@ -1250,10 +1251,11 @@ async function boot() {
     window.setTimeout(() => loadingScreen.classList.add('done'), 400);
   } catch (error) {
     console.error('Saeid House could not finish loading:', error);
+    loadingSubtitle.textContent = 'A scene error occurred. Check the browser console.';
     animate();
-    setLoadProgress(100, 'Opening the house in safe mode.');
+    setLoadProgress(100, 'Opening safe mode.');
     window.setTimeout(() => loadingScreen.classList.add('done'), 500);
-    showToast('Some 3D models could not load; built-in details are ready.');
+    showToast('The 3D scene hit an error. Please refresh after the fix is deployed.');
   }
 }
 boot();
