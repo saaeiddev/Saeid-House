@@ -69,14 +69,14 @@ button { color: inherit; }
 .zoom-hint { display: grid; justify-items: center; gap: 2px; color: #7890a7; }
 .zoom-hint span { font: 700 10px 'Space Grotesk', sans-serif; letter-spacing: .08em; }
 .zoom-hint small { font-size: 6px; letter-spacing: .14em; font-weight: 800; writing-mode: vertical-rl; transform: rotate(180deg); }
-.room-nav { position: absolute; z-index: 5; left: 50%; bottom: 42px; width: min(690px, calc(100% - 460px)); transform: translateX(-50%); padding: 13px 15px 14px; border: 1px solid rgba(255,255,255,.8); border-radius: 16px; background: rgba(247,251,255,.78); backdrop-filter: blur(22px); box-shadow: 0 18px 48px rgba(49,75,99,.13); transition: opacity .35s ease, transform .35s ease; }
+.room-nav { position: absolute; z-index: 5; left: 50%; bottom: 42px; width: min(810px, calc(100% - 430px)); transform: translateX(-50%); padding: 13px 15px 14px; border: 1px solid rgba(255,255,255,.8); border-radius: 16px; background: rgba(247,251,255,.78); backdrop-filter: blur(22px); box-shadow: 0 18px 48px rgba(49,75,99,.13); transition: opacity .35s ease, transform .35s ease; }
 .nav-caption { display: flex; justify-content: space-between; color: #8193a6; font-size: 7px; font-weight: 800; letter-spacing: .22em; padding: 0 4px 11px; }
 .nav-caption span { color: #9aabba; }
 .nav-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
 .room-tab { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; background: transparent; border-radius: 9px; min-width: 0; padding: 9px 10px; color: #687e93; cursor: pointer; transition: .2s ease; }
 .room-tab:hover, .room-tab.active { background: rgba(255,255,255,.88); border-color: rgba(106,145,183,.2); color: #284660; box-shadow: 0 5px 16px rgba(67,93,120,.08); }
 .tab-icon { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 8px; font-size: 15px; background: #e6eef7; color: #5883b1; }
-.tab-disco { color: #9c67aa; background: #f1e7f5; }.tab-studio { color: #659b84; background: #e5f1eb; }.tab-bedroom { color: #a17d65; background: #f4ece5; }
+.tab-disco { color: #9c67aa; background: #f1e7f5; }.tab-studio { color: #659b84; background: #e5f1eb; }.tab-bedroom { color: #a17d65; background: #f4ece5; }.tab-garage { color: #b47a3c; background: #f7eddf; }
 .tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 7px; font-weight: 800; letter-spacing: .1em; }
 .tab-arrow { margin-left: auto; font-size: 12px; color: #9aabba; }
 .room-tab.active .tab-arrow { color: #5b86b2; }
@@ -113,7 +113,7 @@ button { color: inherit; }
 @media (max-width: 900px) {
   .intro-card { top: 18%; max-width: 290px; }
   .room-card { top: 18%; width: 255px; right: 24px; }
-  .room-nav { width: min(630px, calc(100% - 48px)); bottom: 36px; }
+  .room-nav { width: min(760px, calc(100% - 48px)); bottom: 36px; }
   .side-tools { right: 18px; }
 }
 @media (max-width: 640px) {
