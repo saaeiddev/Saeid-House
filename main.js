@@ -129,6 +129,7 @@ let musicTimer = null;
 let musicPlaying = false;
 let toastTimer = null;
 let frameTime = 0;
+const clock = new THREE.Clock();
 
 const loader = new GLTFLoader();
 const textureLoader = new THREE.TextureLoader();
@@ -962,7 +963,7 @@ window.addEventListener('resize', onResize);
 
 function animate() {
   requestAnimationFrame(animate);
-  const delta = Math.min(renderer.info.render.frame ? 0.04 : 0.016, 0.04);
+  const delta = Math.min(clock.getDelta(), 0.04);
   frameTime += delta;
   mixers.forEach((mixer) => mixer.update(delta));
   animatedObjects.forEach((item) => {
