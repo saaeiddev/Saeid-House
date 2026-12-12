@@ -13,39 +13,47 @@ const toast = $('#toast');
 
 const ROOM_INFO = {
   game: {
-    number: '01 / 04', icon: '⌘', title: 'Game Room',
-    description: 'A cozy gaming corner, a little collection of heroes and endless play time.',
+    number: '01 / 05', icon: '⌘', title: 'Game Room',
+    description: 'A proper gaming den with a racing chair, RGB rig, console and a shelf full of collectibles.',
     detail: 'PLAY · COLLECT · REPEAT', accent: '#6f9fe0', status: 'PLAYER ONE READY'
   },
   disco: {
-    number: '02 / 04', icon: '✺', title: 'Disco & Karaoke',
+    number: '02 / 05', icon: '✺', title: 'Disco & Karaoke',
     description: 'Turn the lights down, spin the mirror ball and sing like nobody is listening.',
     detail: 'MUSIC · LIGHTS · GOOD VIBES', accent: '#bd83dc', status: 'THE PARTY IS ON'
   },
   studio: {
-    number: '03 / 04', icon: '⌁', title: 'Workspace',
-    description: 'A quiet place for big ideas, creative projects and late-night inspiration.',
+    number: '03 / 05', icon: '⌁', title: 'Workspace',
+    description: 'A quieter creative studio with a real desk, open laptop and a full bookshelf.',
     detail: 'THINK · MAKE · CREATE', accent: '#72aa91', status: 'CREATIVE MODE'
   },
   bedroom: {
-    number: '04 / 04', icon: '☾', title: 'Bedroom',
-    description: 'Soft lights, warm textures and a calm little place to recharge.',
+    number: '04 / 05', icon: '☾', title: 'Bedroom',
+    description: 'Soft textures, a proper bed and warm bedside lighting. Time to recharge.',
     detail: 'REST · RESET · REPEAT', accent: '#c29c7b', status: 'DO NOT DISTURB'
+  },
+  garage: {
+    number: '05 / 05', icon: '🔧', title: 'Garage',
+    description: 'A private workshop with a sports coupe, a mechanic lift, tools and a place to get hands-on.',
+    detail: 'BUILD · REPAIR · DRIVE', accent: '#d99b58', status: 'GARAGE DOOR OPEN'
   }
 };
 
 const assetUrls = {
-  gamingDesk: 'https://cdn.3dassets.dev/assets/38878/v1/model.glb',
-  bed: 'https://cdn.3dassets.dev/assets/38770/v1/model.glb',
-  writingDesk: 'https://cdn.3dassets.dev/assets/38795/v1/model.glb',
-  laptop: 'https://cdn.3dassets.dev/assets/38821/v1/model.glb',
-  bookcase: 'https://cdn.3dassets.dev/assets/38810/v1/model.glb',
-  nightstand: 'https://cdn.3dassets.dev/assets/38794/v1/model.glb',
-  floorLamp: 'https://cdn.3dassets.dev/assets/38797/v1/model.glb',
-  discoBall: 'https://cdn.3dassets.dev/assets/34108/v1/model.glb',
-  speaker: 'https://cdn.3dassets.dev/assets/34099/v1/model.glb',
-  movingLight: 'https://cdn.3dassets.dev/assets/34104/v1/model.glb',
-  danceTile: 'https://cdn.3dassets.dev/assets/34111/v1/model.glb'
+  gamingDesk: 'https://cdn.mint.gg/owned-artifacts/43c2c42043796d3ec6f411e54934856385b6b835c6fe9fcad7c63b9284b58fb4',
+  gamingChair: 'https://cdn.mint.gg/owned-artifacts/d6337bf0ef3bf0fc4b4fe5de07b88b7282a66b4768b1667b772fc3aad98ebb9a',
+  gamingPc: 'https://cdn.mint.gg/owned-artifacts/1bf01b200d0dbe2d966a182893864646d9e6ffba40f2020c6eb72d34f6296adc',
+  curvedMonitor: 'https://cdn.mint.gg/owned-artifacts/33f08fd89e8cfe38f34dc16757027b020226ebaa86f47ab47b4367ee7dc56e75',
+  gameConsole: 'https://cdn.mint.gg/owned-artifacts/23efbc7ed5becf1001f3d9613f9c56ff3824020c5092987f9e0055aeaed32415',
+  bed: 'https://cdn.mint.gg/owned-artifacts/645e19e57d565e7e1c447cf9ca9334d4358e5c28ca4d94e07a556cdb728303f4',
+  workDesk: 'https://cdn.mint.gg/owned-artifacts/cdb7fadffb9898c37749543cdfb6096156bd85440d83c920197f7f185a0c5ccf',
+  laptop: 'https://cdn.mint.gg/owned-artifacts/3751dc863ff1e4ae738ba6417746dc4daca655fd6e6d9a4dd3bee17e86bc97e8',
+  bookcase: 'https://mint.gg/examples/library-imports/worn-wooden-bookshelf.glb',
+  nightstand: 'https://mint.gg/examples/library-imports/blue-painted-nightstand.glb',
+  bedLamp: 'https://cdn.mint.gg/owned-artifacts/bd6b9b49997659bf914dd8f6aa7c39ef916826fb384be48c9b1906d3649fdd3c',
+  discoDj: 'https://cdn.mint.gg/owned-artifacts/be47953eaf5eaff2cb6d2c88d46850460493ba8f01689c82bfba47cbc41de2a9',
+  mechanicWorkshop: 'https://cdn.mint.gg/owned-artifacts/cf371a39b96b386cdb5b1bb626813e7f1f040e3c0b714d07cca9c98291b5ca4d',
+  sportsCar: 'https://cdn.mint.gg/owned-artifacts/a48562173ee793d79703636cb0ccc623ae9b75bd3299837797fbad45f7dc6946'
 };
 
 const renderer = new THREE.WebGLRenderer({
@@ -67,8 +75,8 @@ scene.background = new THREE.Color('#dce8f4');
 scene.fog = new THREE.Fog('#dce8f4', 21, 43);
 
 const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.1, 100);
-const homeCameraPosition = new THREE.Vector3(13.2, 11.6, 15.1);
-const homeTarget = new THREE.Vector3(0, 0.75, 0);
+const homeCameraPosition = new THREE.Vector3(15.2, 13.8, 19.2);
+const homeTarget = new THREE.Vector3(0.75, 0.78, 1.55);
 camera.position.copy(homeCameraPosition);
 
 const controls = new OrbitControls(camera, renderer.domElement);
@@ -78,8 +86,8 @@ controls.dampingFactor = 0.065;
 controls.rotateSpeed = 0.62;
 controls.zoomSpeed = 0.78;
 controls.panSpeed = 0.48;
-controls.minDistance = 8.4;
-controls.maxDistance = 25;
+controls.minDistance = 9.5;
+controls.maxDistance = 30;
 controls.minPolarAngle = 0.3;
 controls.maxPolarAngle = 1.42;
 controls.enablePan = true;
@@ -114,7 +122,8 @@ const roomTargets = {
   game: new THREE.Vector3(-2.27, 0.82, -2.1),
   disco: new THREE.Vector3(2.27, 0.82, -2.1),
   studio: new THREE.Vector3(-2.27, 0.82, 2.1),
-  bedroom: new THREE.Vector3(2.27, 0.82, 2.1)
+  bedroom: new THREE.Vector3(2.27, 0.82, 2.1),
+  garage: new THREE.Vector3(2.27, 0.82, 6.15)
 };
 const roomMeshes = [];
 const animatedObjects = [];
@@ -237,12 +246,15 @@ function createRoomShell(id, cx, cz, floorColor, wallColor, trimColor, wallBackH
   const topGlow = new THREE.PointLight(trimColor, 0.28, 5);
   topGlow.position.set(0, 2.15, 0.5);
   group.add(topGlow);
+  group.userData.shellChildCount = group.children.length;
 
   return group;
 }
 
 function createToyFigure(parent, x, z, colors, scale = 1) {
   const figure = new THREE.Group();
+  figure.name = 'collectible figure';
+  figure.userData.keepWhenDetailed = true;
   figure.position.set(x, 0.32, z);
   figure.scale.setScalar(scale);
   parent.add(figure);
@@ -313,6 +325,8 @@ function createGameRoom(group) {
   createToyFigure(group, 1.53, -1.88, ['#4f91d4', '#d2e7fa'], 0.68);
   createToyFigure(group, 1.92, -1.88, ['#4b9b79', '#d2f0db'], 0.66);
   const plush = new THREE.Group();
+  plush.name = 'collectible plush';
+  plush.userData.keepWhenDetailed = true;
   plush.position.set(-1.48, 0.3, 0.55);
   group.add(plush);
   const plushMat = mat('#d4aa87', 0.98);
@@ -342,6 +356,7 @@ function createDiscoRoom(group) {
       const color = tileColors[(ix + 2 * iz + 12) % tileColors.length];
       const tileMat = new THREE.MeshStandardMaterial({ color: '#19182e', emissive: color, emissiveIntensity: 0.42, roughness: 0.28, metalness: 0.16 });
       const tile = addBox(group, 'glowing dance floor tile', [ix * 0.68, 0.31, iz * 0.68 + 0.35], [0.62, 0.07, 0.62], tileMat);
+      tile.userData.keepWhenDetailed = true;
       tileMeshes.push(tile);
       materialsToPulse.push({ material: tileMat, base: 0.35 + Math.random() * 0.35, phase: Math.random() * 6.2 });
     }
@@ -370,6 +385,9 @@ function createDiscoRoom(group) {
     const beam = new THREE.SpotLight(spotColors[i], 45, 8, Math.PI / 7, 0.48, 1.25);
     beam.position.set(x, 2.1, -1.55);
     beam.target.position.set(x * 0.45, 0.25, 0.7);
+    beam.userData.keepWhenDetailed = true;
+    beam.target.userData.keepWhenDetailed = true;
+    lens.userData.keepWhenDetailed = true;
     group.add(beam, beam.target);
     spotlights.push({ light: beam, target: beam.target, originX: x, phase: i * 2.1, lens });
   }
@@ -474,6 +492,31 @@ function createBedroomRoom(group) {
   addRoomLabel(group, 'bedroom', 1.35, 1.62, '#c6a083');
 }
 
+
+function createGarageRoom(group) {
+  const safetyYellow = mat('#e0a845', 0.62, 0.04);
+  // Fine safety lines give the concrete floor a workshop feel without competing with the supplied models.
+  for (const x of [-1.83, 1.83]) {
+    const line = addBox(group, 'garage yellow floor guide', [x, 0.265, 0.15], [0.055, 0.012, 3.4], safetyYellow, { castShadow: false });
+    line.userData.keepWhenDetailed = true;
+  }
+  for (let i = 0; i < 4; i++) {
+    const stripe = addBox(group, 'garage floor parking stripe', [0, 0.268, 1.45 - i * 0.72], [0.24, 0.014, 0.055], safetyYellow, { castShadow: false });
+    stripe.userData.keepWhenDetailed = true;
+  }
+  const fixture = mat('#edf3f7', 0.24, 0.12, { emissive: '#d1e8f7', emissiveIntensity: 0.95 });
+  for (const x of [-1.28, 1.18]) {
+    const bar = addBox(group, 'garage LED ceiling strip', [x, 2.26, -0.2], [0.12, 0.045, 1.52], fixture, { castShadow: false });
+    bar.userData.keepWhenDetailed = true;
+    const light = new THREE.PointLight('#d9edff', 0.8, 4.2, 2);
+    light.position.set(x, 2.18, -0.12);
+    light.userData.keepWhenDetailed = true;
+    group.add(light);
+  }
+  addGlow(group, [0.3, 1.85, 0.2], '#f4c27e', 0.6, 3, 0);
+  addRoomLabel(group, 'garage', 1.35, 1.62, '#d99b58');
+}
+
 function createHouseArchitecture() {
   // A floating diorama plinth with a bevelled lower edge and a subtle shadow footprint.
   const groundMaterial = mat('#d6e0e8', 0.98);
@@ -493,6 +536,14 @@ function createHouseArchitecture() {
   addBox(sharedArchitecture, 'foundation blue accent', [0, -0.305, 0], [9.26, 0.06, 8.42], mat('#819ab1', 0.48, 0.14));
   addBox(sharedArchitecture, 'front foundation trim', [0, 0.02, 4.18], [9.16, 0.14, 0.12], mat('#fffdfa', 0.5, 0.05));
   addBox(sharedArchitecture, 'right foundation trim', [4.58, 0.02, 0], [0.12, 0.14, 8.25], mat('#fffdfa', 0.5, 0.05));
+  // Connected annex for the fifth room: a compact garage wing at the front-right of the house.
+  addBox(sharedArchitecture, 'garage annex foundation', [2.27, -0.12, 6.18], [4.62, 0.35, 4.45], mat('#d9dfe3', 0.54, 0.06));
+  addBox(sharedArchitecture, 'garage annex blue accent', [2.27, -0.305, 6.18], [4.7, 0.06, 4.52], mat('#819ab1', 0.48, 0.14));
+  addBox(sharedArchitecture, 'garage front sill', [2.27, 0.42, 8.34], [4.5, 0.22, 0.12], railMat);
+  addBox(sharedArchitecture, 'garage right sill', [4.48, 0.42, 6.18], [0.12, 0.22, 4.34], railMat);
+  addBox(sharedArchitecture, 'garage right foundation trim', [4.58, 0.02, 6.18], [0.12, 0.14, 4.36], mat('#fffdfa', 0.5, 0.05));
+  addBox(sharedArchitecture, 'garage exterior corner post', [4.47, 1.22, 8.3], [0.13, 2.45, 0.13], mat('#f7f6f0', 0.45, 0.06));
+  addBox(sharedArchitecture, 'garage corner cap', [4.47, 2.49, 8.3], [0.22, 0.09, 0.22], mat('#d99b58', 0.43, 0.1));
 
   // Short exterior rails frame the open, cutaway front and right edges.
   const railMat = mat('#e8eced', 0.48, 0.08);
@@ -541,6 +592,8 @@ function createExteriorDecor() {
     addCylinder(sharedArchitecture, 'garden bollard', [x, 0.24, 4.36], 0.07, 0.08, 0.44, mat('#71879a', 0.4, 0.35));
     addGlow(sharedArchitecture, [x, 0.48, 4.36], '#d5e8ff', 0.42, 1.6, 0.045);
   }
+  const garageSign = mat('#dd9d5a', 0.4, 0.12, { emissive: '#b66b27', emissiveIntensity: 0.55 });
+  addBox(sharedArchitecture, 'garage facade sign', [2.27, 2.5, 8.28], [1.5, 0.09, 0.06], garageSign, { castShadow: false });
 }
 
 function normalizeModel(model, targetSize) {
@@ -610,6 +663,30 @@ function loadAsset(parent, url, targetSize, position, rotationY = 0, scaleExtra 
   });
 }
 
+const loadedAssetKeys = new Set();
+
+function hideProceduralProps(roomId) {
+  const group = roomGroups[roomId];
+  if (!group) return;
+  const firstProp = group.userData.shellChildCount ?? group.children.length;
+  for (let index = firstProp; index < group.children.length; index += 1) {
+    const child = group.children[index];
+    if (!child.userData.keepWhenDetailed) child.visible = false;
+  }
+}
+function applyRoomModelVisibility() {
+  const allLoaded = (keys) => keys.every((key) => loadedAssetKeys.has(key));
+  if (allLoaded(['gamingDesk', 'gamingChair', 'gamingPc', 'curvedMonitor', 'gameConsole'])) hideProceduralProps('game');
+  if (allLoaded(['workDesk', 'laptop', 'bookcase'])) hideProceduralProps('studio');
+  if (allLoaded(['bed', 'nightstand', 'bedLamp'])) hideProceduralProps('bedroom');
+  if (loadedAssetKeys.has('discoDj')) {
+    roomGroups.disco.children.forEach((child, index) => {
+      if (index < (roomGroups.disco.userData.shellChildCount ?? 0)) return;
+      if (!child.userData.keepWhenDetailed && /DJ booth|controller|club speaker|subwoofer/i.test(child.name)) child.visible = false;
+    });
+  }
+}
+
 function createFallbackAssets() {
   const game = roomGroups.game;
   addBox(game, 'fallback gaming desk', [0.1, 0.77, -1.35], [2.9, 0.13, 0.78], mat('#3c4b5b'));
@@ -639,11 +716,16 @@ function createScene() {
   createRoomShell('disco', 2.27, -2.1, '#24243c', '#302e4c', '#a47dc9');
   createRoomShell('studio', -2.27, 2.1, '#c4bda9', '#e2e0d5', '#91b09e');
   createRoomShell('bedroom', 2.27, 2.1, '#c9b8a6', '#e8d9c8', '#c4a188');
+  const garage = createRoomShell('garage', 2.27, 6.18, '#666d72', '#879096', '#d99b58');
+  addBox(garage, 'garage right wall', [2.18, 1.31, 0], [0.18, 2.45, 3.95], mat('#879096', 0.88));
+  addBox(garage, 'garage right wall cap', [2.18, 2.57, 0], [0.27, 0.08, 4.1], mat('#d99b58', 0.53, 0.04));
+  addBox(garage, 'garage right skirting', [2.06, 0.34, 0], [0.055, 0.16, 3.75], mat('#d99b58', 0.55));
 
   createGameRoom(roomGroups.game);
   createDiscoRoom(roomGroups.disco);
   createStudioRoom(roomGroups.studio);
   createBedroomRoom(roomGroups.bedroom);
+  createGarageRoom(roomGroups.garage);
   createFallbackAssets();
 
   // An understated roofline-like rim sits behind the rooms and frames the diorama.
@@ -666,19 +748,20 @@ function showToast(message) {
 }
 
 const assetTasks = [
-  ['gaming setup', 'gamingDesk', 'game', [3.5, 1.95, 1.5], [-0.05, 0.26, -1.53], 0],
-  ['disco mirror ball', 'discoBall', 'disco', [0.8, 0.8, 0.8], [0, 1.75, -0.15], 0],
-  ['club speaker left', 'speaker', 'disco', [0.52, 1.45, 0.55], [-1.8, 0.29, -1.62], 0],
-  ['club speaker right', 'speaker', 'disco', [0.52, 1.45, 0.55], [1.8, 0.29, -1.62], 0],
-  ['club moving light', 'movingLight', 'disco', [0.62, 0.6, 0.62], [0, 1.95, -1.75], 0],
-  ['dance floor detail', 'danceTile', 'disco', [0.68, 0.16, 0.68], [0, 0.28, 0.3], 0],
-  ['workspace desk', 'writingDesk', 'studio', [2.5, 1.45, 1.5], [-0.1, 0.28, -1.14], 0],
-  ['open laptop', 'laptop', 'studio', [0.72, 0.44, 0.58], [-0.12, 0.98, -1.08], 0],
-  ['bookcase', 'bookcase', 'studio', [1.18, 2.3, 0.48], [1.38, 0.28, -1.55], 0],
-  ['floor lamp', 'floorLamp', 'studio', [0.48, 1.9, 0.48], [1.62, 0.28, 0.55], 0],
-  ['bed', 'bed', 'bedroom', [2.35, 1.55, 2.5], [0.25, 0.28, -0.72], Math.PI],
-  ['bedside table', 'nightstand', 'bedroom', [0.68, 0.9, 0.72], [-1.48, 0.28, -1.07], 0],
-  ['bedroom floor lamp', 'floorLamp', 'bedroom', [0.48, 1.9, 0.48], [1.68, 0.28, 0.55], 0]
+  ['gaming desk', 'gamingDesk', 'game', [2.35, 1.25, 1.45], [-0.05, 0.26, -1.18], 0],
+  ['racing gaming chair', 'gamingChair', 'game', [1.05, 1.9, 1.05], [-0.05, 0.26, 0.28], 0],
+  ['RGB gaming PC tower', 'gamingPc', 'game', [0.9, 1.75, 0.7], [1.48, 0.26, -1.18], 0],
+  ['curved gaming monitor', 'curvedMonitor', 'game', [1.5, 1.0, 0.62], [-0.1, 0.95, -1.55], 0],
+  ['game console', 'gameConsole', 'game', [0.72, 0.36, 0.66], [0.87, 0.95, -1.14], 0],
+  ['disco DJ controller', 'discoDj', 'disco', [1.8, 0.75, 0.72], [0.0, 0.28, -1.35], 0],
+  ['workspace drafting table', 'workDesk', 'studio', [1.9, 1.8, 1.2], [0.05, 0.26, -1.08], 0],
+  ['open laptop', 'laptop', 'studio', [0.62, 0.45, 0.58], [-0.12, 0.93, -1.25], 0],
+  ['worn wooden bookshelf', 'bookcase', 'studio', [1.15, 2.0, 0.58], [1.45, 0.26, -1.5], 0],
+  ['wooden platform bed', 'bed', 'bedroom', [2.7, 1.35, 2.7], [0.0, 0.26, -0.35], Math.PI / 2],
+  ['bedside nightstand', 'nightstand', 'bedroom', [0.78, 0.95, 0.78], [-1.52, 0.26, -1.0], 0],
+  ['pleated bedside lamp', 'bedLamp', 'bedroom', [0.7, 1.1, 0.7], [-1.52, 1.0, -1.0], 0],
+  ['mechanic workshop with lift and tool chest', 'mechanicWorkshop', 'garage', [3.35, 1.95, 2.05], [-0.55, 0.26, -1.22], 0],
+  ['red sports coupe', 'sportsCar', 'garage', [3.2, 1.1, 3.2], [0.45, 0.26, 0.55], Math.PI / 2]
 ];
 
 async function loadRoomModels() {
@@ -687,11 +770,13 @@ async function loadRoomModels() {
   const jobs = assetTasks.map(async ([label, assetKey, roomId, size, position, rotation]) => {
     setLoadProgress(30 + (finished / total) * 66, 'Loading ' + label + '…');
     const result = await loadAsset(roomGroups[roomId], assetUrls[assetKey], size, position, rotation);
+    if (result) loadedAssetKeys.add(assetKey);
     finished += 1;
     setLoadProgress(30 + (finished / total) * 66, finished === total ? 'Finishing the little details…' : 'Loading ' + label + '…');
     return result;
   });
   await Promise.all(jobs);
+  applyRoomModelVisibility();
   return true;
 }
 
@@ -746,9 +831,10 @@ async function selectRoom(roomId) {
   if (roomId === 'disco') offset.set(3.2, 3.55, 4.45);
   if (roomId === 'bedroom') offset.set(3.7, 3.2, 4.1);
   if (roomId === 'studio') offset.set(3.3, 3.3, 4.45);
+  if (roomId === 'garage') offset.set(4.0, 3.45, 4.35);
   const destination = center.clone().add(offset);
-  controls.minDistance = 4.5;
-  controls.maxDistance = 10.5;
+  controls.minDistance = 4.4;
+  controls.maxDistance = roomId === 'garage' ? 12 : 10.5;
   controls.maxPolarAngle = 1.5;
   await tweenCamera(destination, center, 1250);
   if (roomId === 'disco') {
@@ -773,8 +859,8 @@ async function goHome() {
   groundGroup.visible = true;
   Object.values(roomGroups).forEach((group) => { group.visible = true; });
   document.querySelectorAll('.room-tab').forEach((tab) => tab.classList.remove('active'));
-  controls.minDistance = 8.4;
-  controls.maxDistance = 25;
+  controls.minDistance = 9.5;
+  controls.maxDistance = 30;
   controls.maxPolarAngle = 1.42;
   await tweenCamera(homeCameraPosition, homeTarget, 1150);
 }
