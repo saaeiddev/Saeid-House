@@ -850,7 +850,10 @@ function hideProceduralProps(roomId) {
   const firstProp = group.userData.shellChildCount ?? group.children.length;
   for (let index = firstProp; index < group.children.length; index += 1) {
     const child = group.children[index];
-    if (!child.userData.keepWhenDetailed) child.visible = false;
+    // Never hide imported GLB models: they are added to the same room group
+    // after the procedural furniture and must remain visible as the detailed assets.
+    const isImportedModel = child.name === 'placed GLB asset';
+    if (!isImportedModel && !child.userData.keepWhenDetailed) child.visible = false;
   }
 }
 function applyRoomModelVisibility() {
