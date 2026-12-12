@@ -17,6 +17,13 @@ Explore five miniature spaces:
 - Music starts after a user interaction in the Disco & Karaoke room.
 - Built with Three.js and detailed GLB models from Mint / Poly Haven. The referenced assets are published under CC0; the vehicle is a generic sports coupe, not a branded Porsche, BMW or Mercedes model.
 
+## Model sources
+
+The detailed GLB models used in the scene are from CC0 model pages:
+- [Gaming desk](https://mint.gg/free-3d-models/gaming-desk), [gaming chair](https://mint.gg/free-3d-models/gaming-chair), [gaming PC tower](https://mint.gg/free-3d-models/gaming-pc-tower), [curved monitor](https://mint.gg/free-3d-models/curved-gaming-monitor), and [game console](https://mint.gg/free-3d-models/home-game-console).
+- [Platform bed](https://mint.gg/free-3d-models/wooden-platform-bed), [drafting table](https://mint.gg/free-3d-models/drafting-table), [open laptop](https://mint.gg/free-3d-models/open-laptop-computer), [bookshelf](https://mint.gg/free-3d-models/worn-wooden-bookshelf), [nightstand](https://mint.gg/free-3d-models/blue-painted-nightstand), and [bedside lamp](https://mint.gg/free-3d-models/bedside-table-lamp).
+- [DJ controller](https://mint.gg/free-3d-models/dj-controller), [mechanic workshop](https://mint.gg/free-3d-models/car-mechanic-workshop), and [red sports car](https://mint.gg/free-3d-models/red-sports-car).
+
 ## Run locally
 
 Serve the repository root over HTTP (ES modules are not designed to run from a `file://` URL):
