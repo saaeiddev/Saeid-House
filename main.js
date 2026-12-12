@@ -791,29 +791,54 @@ function normalizeModel(model, targetSize, scaleExtra = 1) {
 }
 function loadAsset(parent, url, targetSize, position, rotationY = 0, scaleExtra = 1) {
   return new Promise((resolve) => {
-    loader.load(
-      url,
-      (gltf) => {
-        const modelRoot = normalizeModel(gltf.scene, targetSize, scaleExtra);
-        const placement = new THREE.Group();
-        placement.name = 'placed GLB asset';
-        placement.position.set(position[0], position[1], position[2]);
-        placement.rotation.y = rotationY;
-        placement.add(modelRoot);
-        parent.add(placement);
-        if (gltf.animations && gltf.animations.length) {
-          const mixer = new THREE.AnimationMixer(gltf.scene);
-          gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
-          mixers.push(mixer);
-        }
-        resolve(placement);
-      },
-      undefined,
-      (error) => {
-        console.warn('Model could not be loaded:', url, error);
-        resolve(null);
-      }
-    );
+    let settled = false;
+    const timeoutId = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      console.warn('3D model timed out and was skipped:', url);
+      resolve(null);
+    }, 14000);
+
+    const fail = (error) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timeoutId);
+      console.warn('Model could not be loaded:', url, error);
+      resolve(null);
+    };
+
+    try {
+      loader.load(
+        url,
+        (gltf) => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeoutId);
+          try {
+            const modelRoot = normalizeModel(gltf.scene, targetSize, scaleExtra);
+            const placement = new THREE.Group();
+            placement.name = 'placed GLB asset';
+            placement.position.set(position[0], position[1], position[2]);
+            placement.rotation.y = rotationY;
+            placement.add(modelRoot);
+            parent.add(placement);
+            if (gltf.animations && gltf.animations.length) {
+              const mixer = new THREE.AnimationMixer(gltf.scene);
+              gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
+              mixers.push(mixer);
+            }
+            resolve(placement);
+          } catch (error) {
+            console.error('Could not prepare 3D model:', url, error);
+            resolve(null);
+          }
+        },
+        undefined,
+        fail
+      );
+    } catch (error) {
+      fail(error);
+    }
   });
 }
 
@@ -953,7 +978,7 @@ async function loadRoomModels() {
       }
     }
     finished += 1;
-    setLoadProgress(30 + (finished / total) * 66, finished === total ? 'Finishing the little details…' : 'Loading ' + label + '…');
+    if (finished === total) setLoadProgress(100, 'Your little world is ready.');
     return result;
   });
   await Promise.all(jobs);
@@ -1252,22 +1277,42 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-async function boot() {
+function boot() {
   try {
     setLoadProgress(4, 'Setting the scene…');
     createScene();
-    setLoadProgress(25, 'Furnishing the rooms…');
-    await loadRoomModels();
-    setLoadProgress(100, 'Your little world is ready.');
+
+    // Start rendering immediately. Remote GLB downloads must never block the actual house.
     animate();
-    window.setTimeout(() => loadingScreen.classList.add('done'), 400);
+    setLoadProgress(25, 'The house is ready. Furnishing rooms…');
+
+    let loaderHidden = false;
+    const hideLoader = () => {
+      if (loaderHidden) return;
+      loaderHidden = true;
+      loadingScreen.classList.add('done');
+    };
+    const loaderFallback = window.setTimeout(hideLoader, 2600);
+
+    loadRoomModels()
+      .then(() => {
+        setLoadProgress(100, 'Your little world is ready.');
+        window.clearTimeout(loaderFallback);
+        window.setTimeout(hideLoader, 180);
+      })
+      .catch((error) => {
+        console.error('Some 3D models could not be loaded:', error);
+        setLoadProgress(100, 'Opening with available models.');
+        window.clearTimeout(loaderFallback);
+        hideLoader();
+        showToast('Some online models were unavailable. The house is still ready to explore.');
+      });
   } catch (error) {
-    console.error('Saeid House could not finish loading:', error);
-    loadingSubtitle.textContent = 'A scene error occurred. Check the browser console.';
-    animate();
+    console.error('Saeid House could not create the 3D scene:', error);
+    loadingSubtitle.textContent = 'The house encountered a scene error.';
     setLoadProgress(100, 'Opening safe mode.');
     window.setTimeout(() => loadingScreen.classList.add('done'), 500);
-    showToast('The 3D scene hit an error. Please refresh after the fix is deployed.');
+    showToast('The 3D scene encountered an error. Please refresh after the fix is deployed.');
   }
 }
 boot();
