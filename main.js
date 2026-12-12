@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const $ = (selector) => document.querySelector(selector);
 const app = $('#app');
@@ -72,7 +73,14 @@ renderer.toneMappingExposure = 1.12;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#dce8f4');
-scene.fog = new THREE.Fog('#dce8f4', 21, 43);
+scene.fog = new THREE.Fog('#dce8f4', 24, 52);
+// A neutral studio environment gives the imported PBR car paint, glass and metal real reflections.
+const pmremGenerator = new THREE.PMREMGenerator(renderer);
+const studioEnvironment = new RoomEnvironment();
+scene.environment = pmremGenerator.fromScene(studioEnvironment, 0.04).texture;
+scene.environmentIntensity = 0.85;
+studioEnvironment.dispose();
+pmremGenerator.dispose();
 
 const camera = new THREE.PerspectiveCamera(33, window.innerWidth / window.innerHeight, 0.1, 100);
 const homeCameraPosition = new THREE.Vector3(15.2, 13.8, 19.2);
@@ -682,7 +690,7 @@ function applyRoomModelVisibility() {
   if (loadedAssetKeys.has('discoDj')) {
     roomGroups.disco.children.forEach((child, index) => {
       if (index < (roomGroups.disco.userData.shellChildCount ?? 0)) return;
-      if (!child.userData.keepWhenDetailed && /DJ booth|controller|club speaker|subwoofer/i.test(child.name)) child.visible = false;
+      if (!child.userData.keepWhenDetailed && /controller|club speaker|subwoofer/i.test(child.name)) child.visible = false;
     });
   }
 }
@@ -753,13 +761,13 @@ const assetTasks = [
   ['RGB gaming PC tower', 'gamingPc', 'game', [0.9, 1.75, 0.7], [1.48, 0.26, -1.18], 0],
   ['curved gaming monitor', 'curvedMonitor', 'game', [1.5, 1.0, 0.62], [-0.1, 0.95, -1.55], 0],
   ['game console', 'gameConsole', 'game', [0.72, 0.36, 0.66], [0.87, 0.95, -1.14], 0],
-  ['disco DJ controller', 'discoDj', 'disco', [1.8, 0.75, 0.72], [0.0, 0.28, -1.35], 0],
+  ['disco DJ controller', 'discoDj', 'disco', [1.55, 0.5, 0.68], [0.0, 1.08, -1.48], 0],
   ['workspace drafting table', 'workDesk', 'studio', [1.9, 1.8, 1.2], [0.05, 0.26, -1.08], 0],
   ['open laptop', 'laptop', 'studio', [0.62, 0.45, 0.58], [-0.12, 0.93, -1.25], 0],
   ['worn wooden bookshelf', 'bookcase', 'studio', [1.15, 2.0, 0.58], [1.45, 0.26, -1.5], 0],
   ['wooden platform bed', 'bed', 'bedroom', [2.7, 1.35, 2.7], [0.0, 0.26, -0.35], Math.PI / 2],
-  ['bedside nightstand', 'nightstand', 'bedroom', [0.78, 0.95, 0.78], [-1.52, 0.26, -1.0], 0],
-  ['pleated bedside lamp', 'bedLamp', 'bedroom', [0.7, 1.1, 0.7], [-1.52, 1.0, -1.0], 0],
+  ['bedside nightstand', 'nightstand', 'bedroom', [0.78, 0.95, 0.78], [1.72, 0.26, -1.02], 0],
+  ['pleated bedside lamp', 'bedLamp', 'bedroom', [0.7, 1.1, 0.7], [1.72, 1.2, -1.02], 0],
   ['mechanic workshop with lift and tool chest', 'mechanicWorkshop', 'garage', [3.35, 1.95, 2.05], [-0.55, 0.26, -1.22], 0],
   ['red sports coupe', 'sportsCar', 'garage', [3.2, 1.1, 3.2], [0.45, 0.26, 0.55], Math.PI / 2]
 ];
@@ -1040,7 +1048,7 @@ function onResize() {
   const width = window.innerWidth;
   const height = window.innerHeight;
   camera.aspect = width / height;
-  camera.fov = width < 640 ? 38 : 33;
+  camera.fov = width < 640 ? 46 : 33;
   camera.updateProjectionMatrix();
   renderer.setSize(width, height);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
