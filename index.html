@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#dce8f4" />
+  <meta name="description" content="Step inside Saeid House — a tiny 3D world with four rooms to explore." />
+  <title>Saeid House — A Little 3D World</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main id="app">
+    <canvas id="world" aria-label="Interactive 3D model of Saeid House"></canvas>
+    <div class="scene-vignette" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Saeid House home" id="brand-home">
+        <span class="brand-mark">SH</span>
+        <span class="brand-copy">
+          <strong>SAEID HOUSE</strong>
+          <small>A LITTLE WORLD OF MY OWN</small>
+        </span>
+      </a>
+      <div class="top-status">
+        <span class="live-dot"></span>
+        <span id="view-status">HOUSE VIEW</span>
+      </div>
+      <button class="sound-chip" id="sound-chip" type="button" aria-label="Toggle house ambience">
+        <span class="sound-bars"><i></i><i></i><i></i><i></i></span>
+        <span>AMBIENCE</span>
+      </button>
+    </header>
+
+    <section class="intro-card" id="intro-card">
+      <div class="eyebrow"><span class="eyebrow-line"></span> WELCOME IN</div>
+      <h1>Home is where<br /><em>the fun begins.</em></h1>
+      <p>Four rooms. Four different moods.<br />Come on in and look around.</p>
+      <button class="primary-button" id="enter-house" type="button">
+        <span>EXPLORE THE HOUSE</span>
+        <b aria-hidden="true">↗</b>
+      </button>
+      <div class="micro-hint"><span class="hint-key">DRAG</span> ROTATE <span class="hint-separator">·</span> <span class="hint-key">SCROLL</span> ZOOM</div>
+    </section>
+
+    <section class="room-card" id="room-card" aria-live="polite">
+      <div class="room-card-top">
+        <span class="room-number" id="room-number">01 / 04</span>
+        <span class="room-state" id="room-state">NOW EXPLORING</span>
+      </div>
+      <div class="room-icon" id="room-icon">✦</div>
+      <h2 id="room-title">Game Room</h2>
+      <p id="room-description">Press start. Stay a while.</p>
+      <div class="room-card-footer">
+        <span class="room-detail" id="room-detail">PLAY · COLLECT · REPEAT</span>
+        <button class="text-button" id="back-home" type="button"><span>HOUSE OVERVIEW</span><b>↗</b></button>
+      </div>
+    </section>
+
+    <div class="side-tools">
+      <button class="icon-button" id="reset-camera" type="button" aria-label="Reset camera" title="Reset camera">↺</button>
+      <div class="zoom-hint"><span>360°</span><small>LOOK AROUND</small></div>
+    </div>
+
+    <nav class="room-nav" id="room-nav" aria-label="Explore rooms">
+      <div class="nav-caption">PICK A ROOM <span>01 — 04</span></div>
+      <div class="nav-items">
+        <button class="room-tab" type="button" data-room="game">
+          <span class="tab-icon tab-game">⌘</span><span class="tab-label">GAME ROOM</span><span class="tab-arrow">↗</span>
+        </button>
+        <button class="room-tab" type="button" data-room="disco">
+          <span class="tab-icon tab-disco">✺</span><span class="tab-label">DISCO & KARAOKE</span><span class="tab-arrow">↗</span>
+        </button>
+        <button class="room-tab" type="button" data-room="studio">
+          <span class="tab-icon tab-studio">⌁</span><span class="tab-label">WORKSPACE</span><span class="tab-arrow">↗</span>
+        </button>
+        <button class="room-tab" type="button" data-room="bedroom">
+          <span class="tab-icon tab-bedroom">☾</span><span class="tab-label">BEDROOM</span><span class="tab-arrow">↗</span>
+        </button>
+      </div>
+    </nav>
+
+    <section class="music-panel" id="music-panel" hidden>
+      <div class="music-copy">
+        <span class="music-kicker">SAEID HOUSE RADIO</span>
+        <strong id="music-mode">MIDNIGHT GROOVE</strong>
+        <small id="music-subtitle">A little beat for the dance floor</small>
+      </div>
+      <button class="music-play" id="music-play" type="button" aria-label="Play music"><span id="music-play-icon">▶</span></button>
+      <button class="karaoke-button" id="karaoke-toggle" type="button">SING ALONG <span>♫</span></button>
+      <div class="karaoke-lines" id="karaoke-lines" hidden>
+        <span>LIGHTS DOWN, HEARTS UP</span>
+        <strong>WE MAKE OUR OWN LITTLE WORLD</strong>
+        <span>KEEP THE GOOD TIMES ROLLING</span>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="loading-screen" id="loading-screen">
+      <div class="loader-logo">SH</div>
+      <div class="loading-title">Building your little world</div>
+      <div class="loading-subtitle" id="loading-subtitle">Preparing the rooms…</div>
+      <div class="loading-track"><span id="loading-progress"></span></div>
+      <div class="loading-percent" id="loading-percent">0%</div>
+    </div>
+
+    <footer class="footer-note"><span>CREATED BY AMIR SAEID DEHGHAN</span><span>MADE TO EXPLORE <b>✦</b></span></footer>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
