@@ -72,12 +72,12 @@ button { color: inherit; }
 .room-nav { position: absolute; z-index: 5; left: 50%; bottom: 42px; width: min(810px, calc(100% - 430px)); transform: translateX(-50%); padding: 13px 15px 14px; border: 1px solid rgba(255,255,255,.8); border-radius: 16px; background: rgba(247,251,255,.78); backdrop-filter: blur(22px); box-shadow: 0 18px 48px rgba(49,75,99,.13); transition: opacity .35s ease, transform .35s ease; }
 .nav-caption { display: flex; justify-content: space-between; color: #8193a6; font-size: 7px; font-weight: 800; letter-spacing: .22em; padding: 0 4px 11px; }
 .nav-caption span { color: #9aabba; }
-.nav-items { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+.nav-items { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
 .room-tab { display: flex; align-items: center; gap: 8px; border: 1px solid transparent; background: transparent; border-radius: 9px; min-width: 0; padding: 9px 10px; color: #687e93; cursor: pointer; transition: .2s ease; }
 .room-tab:hover, .room-tab.active { background: rgba(255,255,255,.88); border-color: rgba(106,145,183,.2); color: #284660; box-shadow: 0 5px 16px rgba(67,93,120,.08); }
 .tab-icon { width: 27px; height: 27px; flex: 0 0 27px; display: grid; place-items: center; border-radius: 8px; font-size: 15px; background: #e6eef7; color: #5883b1; }
 .tab-disco { color: #9c67aa; background: #f1e7f5; }.tab-studio { color: #659b84; background: #e5f1eb; }.tab-bedroom { color: #a17d65; background: #f4ece5; }.tab-garage { color: #b47a3c; background: #f7eddf; }
-.tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 7px; font-weight: 800; letter-spacing: .1em; }
+.tab-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; font-size: 7px; font-weight: 800; letter-spacing: .08em; }
 .tab-arrow { margin-left: auto; font-size: 12px; color: #9aabba; }
 .room-tab.active .tab-arrow { color: #5b86b2; }
 .music-panel { position: absolute; z-index: 5; left: clamp(22px, 5vw, 75px); bottom: 150px; width: min(330px, calc(100% - 44px)); padding: 15px; border: 1px solid rgba(255,255,255,.68); border-radius: 14px; display: grid; grid-template-columns: 1fr 40px auto; align-items: center; gap: 12px; background: rgba(22,25,48,.84); backdrop-filter: blur(22px); box-shadow: 0 20px 60px rgba(14,15,34,.24); color: #fff; }
@@ -140,7 +140,7 @@ button { color: inherit; }
   .nav-items { gap: 3px; }
   .room-tab { flex-direction: column; justify-content: center; gap: 4px; padding: 6px 2px; min-height: 59px; }
   .tab-icon { width: 25px; height: 25px; flex-basis: 25px; }
-  .tab-label { font-size: 6px; text-align: center; letter-spacing: .04em; max-width: 100%; }
+  .tab-label { font-size: 5.7px; text-align: center; letter-spacing: .025em; max-width: 100%; }
   .tab-arrow { display: none; }
   .music-panel { left: 14px; bottom: 118px; width: calc(100% - 28px); grid-template-columns: 1fr 36px auto; padding: 11px; gap: 8px; }
   .music-copy strong { font-size: 11px; }
