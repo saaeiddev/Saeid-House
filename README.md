@@ -22,7 +22,7 @@ Explore five miniature spaces:
 The detailed GLB models used in the scene are from CC0 model pages:
 - [Gaming desk](https://mint.gg/free-3d-models/gaming-desk), [gaming chair](https://mint.gg/free-3d-models/gaming-chair), [gaming PC tower](https://mint.gg/free-3d-models/gaming-pc-tower), [curved monitor](https://mint.gg/free-3d-models/curved-gaming-monitor), and [game console](https://mint.gg/free-3d-models/home-game-console).
 - [Platform bed](https://mint.gg/free-3d-models/wooden-platform-bed), [drafting table](https://mint.gg/free-3d-models/drafting-table), [open laptop](https://mint.gg/free-3d-models/open-laptop-computer), [bookshelf](https://mint.gg/free-3d-models/worn-wooden-bookshelf), [nightstand](https://mint.gg/free-3d-models/blue-painted-nightstand), and [bedside lamp](https://mint.gg/free-3d-models/bedside-table-lamp).
-- [DJ controller](https://mint.gg/free-3d-models/dj-controller), [mechanic workshop](https://mint.gg/free-3d-models/car-mechanic-workshop), and [red sports car](https://mint.gg/free-3d-models/red-sports-car).
+- [DJ controller](https://mint.gg/free-3d-models/dj-controller), [mirrored disco ball](https://mint.gg/free-3d-models/mirrored-disco-ball), [bookshelf speakers](https://mint.gg/free-3d-models/bookshelf-speaker), [mechanic workshop](https://mint.gg/free-3d-models/car-mechanic-workshop), and [red sports car](https://mint.gg/free-3d-models/red-sports-car).
 
 ## Run locally
 
