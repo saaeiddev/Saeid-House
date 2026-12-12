@@ -926,8 +926,8 @@ const assetTasks = [
   ['wooden platform bed', 'bed', 'bedroom', [2.7, 1.35, 2.7], [0.0, 0.26, -0.35], Math.PI / 2],
   ['bedside nightstand', 'nightstand', 'bedroom', [0.78, 0.95, 0.78], [1.72, 0.26, -1.02], 0],
   ['pleated bedside lamp', 'bedLamp', 'bedroom', [0.7, 1.1, 0.7], [1.72, 1.2, -1.02], 0],
-  ['mechanic workshop with lift and tool chest', 'mechanicWorkshop', 'garage', [2.45, 1.55, 1.6], [-1.05, 0.26, -1.22], 0],
-  ['red sports coupe', 'sportsCar', 'garage', [3.2, 1.1, 3.2], [0.28, 0.26, 0.15], 0]
+  ['mechanic workshop with lift and tool chest', 'mechanicWorkshop', 'garage', [2.0, 1.5, 1.4], [-1.12, 0.26, -0.7], 0],
+  ['red sports coupe', 'sportsCar', 'garage', [3.2, 1.1, 3.2], [0.75, 0.26, 0.25], 0]
 ];
 
 async function loadRoomModels() {
