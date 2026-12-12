@@ -71,8 +71,8 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.12;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#dce8f4');
@@ -105,9 +105,9 @@ controls.enablePan = true;
 controls.screenSpacePanning = false;
 controls.update();
 
-const ambient = new THREE.HemisphereLight('#f5f8ff', '#8795a5', 2.05);
+const ambient = new THREE.HemisphereLight('#f5f8ff', '#8795a5', 1.15);
 scene.add(ambient);
-const keyLight = new THREE.DirectionalLight('#fff4df', 3.25);
+const keyLight = new THREE.DirectionalLight('#fff4df', 2.35);
 keyLight.position.set(7.5, 13, 8);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
@@ -118,7 +118,7 @@ keyLight.shadow.camera.bottom = -12;
 keyLight.shadow.bias = -0.00015;
 keyLight.shadow.normalBias = 0.025;
 scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight('#c5ddff', 1.15);
+const fillLight = new THREE.DirectionalLight('#c5ddff', 0.72);
 fillLight.position.set(-9, 7, -5);
 scene.add(fillLight);
 
@@ -738,63 +738,75 @@ function createExteriorDecor() {
   addBox(sharedArchitecture, 'garage facade sign', [2.27, 2.5, 8.28], [1.5, 0.09, 0.06], garageSign, { castShadow: false });
 }
 
-function normalizeModel(model, targetSize) {
+function normalizeModel(model, targetSize, scaleExtra = 1) {
+  // Keep the asset's internal pivot/ground offset intact inside this fit group.
+  // Placement and room rotation are applied to a separate outer anchor in loadAsset().
   model.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(model);
+  const bounds = new THREE.Box3().setFromObject(model);
   const size = new THREE.Vector3();
   const center = new THREE.Vector3();
-  box.getSize(size);
-  box.getCenter(center);
-  const maxSource = Math.max(size.x, size.y, size.z) || 1;
-  const maxTarget = Math.max(targetSize[0], targetSize[1], targetSize[2]);
-  const scale = maxTarget / maxSource;
-  model.scale.multiplyScalar(scale);
-  model.position.x -= center.x * scale;
-  model.position.y -= box.min.y * scale;
-  model.position.z -= center.z * scale;
-  model.updateMatrixWorld(true);
-  const fitted = new THREE.Box3().setFromObject(model);
-  const fittedSize = new THREE.Vector3();
-  fitted.getSize(fittedSize);
-  const targetX = targetSize[0] / (fittedSize.x || 1);
-  const targetY = targetSize[1] / (fittedSize.y || 1);
-  const targetZ = targetSize[2] / (fittedSize.z || 1);
-  const fitFactor = Math.min(1, targetX, targetY, targetZ);
-  if (fitFactor < 1) {
-    model.scale.multiplyScalar(fitFactor);
-    model.position.multiplyScalar(fitFactor);
-  }
-  model.traverse((child) => {
-    if (child.isMesh) {
-      child.castShadow = true;
-      child.receiveShadow = true;
-      if (child.material) {
-        const materials = Array.isArray(child.material) ? child.material : [child.material];
-        materials.forEach((material) => {
-          if (material.map) material.map.colorSpace = THREE.SRGBColorSpace;
-          material.needsUpdate = true;
-        });
+  bounds.getSize(size);
+  bounds.getCenter(center);
+
+  const safeX = Math.max(size.x, 0.0001);
+  const safeY = Math.max(size.y, 0.0001);
+  const safeZ = Math.max(size.z, 0.0001);
+  const uniformScale = Math.min(
+    targetSize[0] / safeX,
+    targetSize[1] / safeY,
+    targetSize[2] / safeZ
+  ) * scaleExtra;
+
+  model.scale.multiplyScalar(uniformScale);
+  model.position.set(
+    -center.x * uniformScale,
+    -bounds.min.y * uniformScale,
+    -center.z * uniformScale
+  );
+
+  const fitRoot = new THREE.Group();
+  fitRoot.name = 'normalized GLB model';
+  fitRoot.add(model);
+
+  fitRoot.traverse((child) => {
+    if (!child.isMesh) return;
+    child.castShadow = true;
+    child.receiveShadow = true;
+    const materials = Array.isArray(child.material) ? child.material : [child.material];
+    materials.forEach((material) => {
+      // glTF base-color and emissive maps are sRGB; data maps remain linear.
+      if (material.map) material.map.colorSpace = THREE.SRGBColorSpace;
+      if (material.emissiveMap) material.emissiveMap.colorSpace = THREE.SRGBColorSpace;
+      for (const texture of [material.map, material.emissiveMap, material.normalMap, material.roughnessMap, material.metalnessMap, material.aoMap, material.alphaMap]) {
+        if (texture) {
+          texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+          texture.needsUpdate = true;
+        }
       }
-    }
+      material.needsUpdate = true;
+    });
   });
-  return model;
+  fitRoot.updateMatrixWorld(true);
+  return fitRoot;
 }
 function loadAsset(parent, url, targetSize, position, rotationY = 0, scaleExtra = 1) {
   return new Promise((resolve) => {
     loader.load(
       url,
       (gltf) => {
-        const model = normalizeModel(gltf.scene, targetSize);
-        model.scale.multiplyScalar(scaleExtra);
-        model.position.set(position[0], position[1], position[2]);
-        model.rotation.y = rotationY;
-        parent.add(model);
+        const modelRoot = normalizeModel(gltf.scene, targetSize, scaleExtra);
+        const placement = new THREE.Group();
+        placement.name = 'placed GLB asset';
+        placement.position.set(position[0], position[1], position[2]);
+        placement.rotation.y = rotationY;
+        placement.add(modelRoot);
+        parent.add(placement);
         if (gltf.animations && gltf.animations.length) {
-          const mixer = new THREE.AnimationMixer(model);
+          const mixer = new THREE.AnimationMixer(gltf.scene);
           gltf.animations.forEach((clip) => mixer.clipAction(clip).play());
           mixers.push(mixer);
         }
-        resolve(model);
+        resolve(placement);
       },
       undefined,
       (error) => {
@@ -914,8 +926,8 @@ const assetTasks = [
   ['wooden platform bed', 'bed', 'bedroom', [2.7, 1.35, 2.7], [0.0, 0.26, -0.35], Math.PI / 2],
   ['bedside nightstand', 'nightstand', 'bedroom', [0.78, 0.95, 0.78], [1.72, 0.26, -1.02], 0],
   ['pleated bedside lamp', 'bedLamp', 'bedroom', [0.7, 1.1, 0.7], [1.72, 1.2, -1.02], 0],
-  ['mechanic workshop with lift and tool chest', 'mechanicWorkshop', 'garage', [3.35, 1.95, 2.05], [-0.55, 0.26, -1.22], 0],
-  ['red sports coupe', 'sportsCar', 'garage', [3.2, 1.1, 3.2], [0.45, 0.26, 0.55], Math.PI / 2]
+  ['mechanic workshop with lift and tool chest', 'mechanicWorkshop', 'garage', [2.45, 1.55, 1.6], [-1.05, 0.26, -1.22], 0],
+  ['red sports coupe', 'sportsCar', 'garage', [3.2, 1.1, 3.2], [0.28, 0.26, 0.15], 0]
 ];
 
 async function loadRoomModels() {
