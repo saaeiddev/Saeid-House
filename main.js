@@ -53,6 +53,9 @@ const assetUrls = {
   nightstand: 'https://mint.gg/examples/library-imports/blue-painted-nightstand.glb',
   bedLamp: 'https://cdn.mint.gg/owned-artifacts/bd6b9b49997659bf914dd8f6aa7c39ef916826fb384be48c9b1906d3649fdd3c',
   discoDj: 'https://cdn.mint.gg/owned-artifacts/be47953eaf5eaff2cb6d2c88d46850460493ba8f01689c82bfba47cbc41de2a9',
+  discoBall: 'https://cdn.mint.gg/owned-artifacts/be2d59443796e28e325011bb4a22eef75202d2eba68dd6259f89b6c6a9492744',
+  clubSpeakerLeft: 'https://cdn.mint.gg/owned-artifacts/d271c8f477d6b51456ccc6bd67dcdcece6cf3417d4313cc3d6a6b929bc1b009c',
+  clubSpeakerRight: 'https://cdn.mint.gg/owned-artifacts/d271c8f477d6b51456ccc6bd67dcdcece6cf3417d4313cc3d6a6b929bc1b009c',
   mechanicWorkshop: 'https://cdn.mint.gg/owned-artifacts/cf371a39b96b386cdb5b1bb626813e7f1f040e3c0b714d07cca9c98291b5ca4d',
   sportsCar: 'https://cdn.mint.gg/owned-artifacts/a48562173ee793d79703636cb0ccc623ae9b75bd3299837797fbad45f7dc6946'
 };
@@ -687,11 +690,15 @@ function applyRoomModelVisibility() {
   if (allLoaded(['gamingDesk', 'gamingChair', 'gamingPc', 'curvedMonitor', 'gameConsole'])) hideProceduralProps('game');
   if (allLoaded(['workDesk', 'laptop', 'bookcase'])) hideProceduralProps('studio');
   if (allLoaded(['bed', 'nightstand', 'bedLamp'])) hideProceduralProps('bedroom');
-  if (loadedAssetKeys.has('discoDj')) {
+  if (loadedAssetKeys.has('discoDj') || (loadedAssetKeys.has('clubSpeakerLeft') && loadedAssetKeys.has('clubSpeakerRight'))) {
     roomGroups.disco.children.forEach((child, index) => {
       if (index < (roomGroups.disco.userData.shellChildCount ?? 0)) return;
       if (!child.userData.keepWhenDetailed && /controller|club speaker|subwoofer/i.test(child.name)) child.visible = false;
     });
+  }
+  if (loadedAssetKeys.has('discoBall')) {
+    const fallbackBall = roomGroups.disco.children.find((child) => child.name === 'fallback disco ball');
+    if (fallbackBall) fallbackBall.visible = false;
   }
 }
 
@@ -701,7 +708,8 @@ function createFallbackAssets() {
   addBox(game, 'fallback gaming screen', [0.1, 1.45, -1.68], [1.1, 0.62, 0.06], mat('#1b3d5a', 0.24, 0.15, { emissive: '#174d86', emissiveIntensity: 0.8 }));
   const disco = roomGroups.disco;
   const fallbackBall = new THREE.Group();
-  fallbackBall.position.set(2.27, 2.03, -1.85);
+  fallbackBall.name = 'fallback disco ball';
+  fallbackBall.position.set(0, 1.08, -0.15);
   disco.add(fallbackBall);
   addCylinder(fallbackBall, 'mirror ball hanging string', [0, 0.33, 0], 0.012, 0.012, 0.64, mat('#aab7ca', 0.25, 0.75));
   const ball = addSphere(fallbackBall, 'fallback disco mirror ball', [0, -0.05, 0], 0.45, mat('#bac6d8', 0.18, 0.8, { metalness: 0.8 }), 32, 24);
@@ -762,6 +770,9 @@ const assetTasks = [
   ['curved gaming monitor', 'curvedMonitor', 'game', [1.5, 1.0, 0.62], [-0.1, 0.95, -1.55], 0],
   ['game console', 'gameConsole', 'game', [0.72, 0.36, 0.66], [0.87, 0.95, -1.14], 0],
   ['disco DJ controller', 'discoDj', 'disco', [1.55, 0.5, 0.68], [0.0, 1.08, -1.48], 0],
+  ['mirrored disco ball', 'discoBall', 'disco', [1.05, 1.22, 1.05], [0.0, 1.08, -0.15], 0],
+  ['left hi-fi bookshelf speaker', 'clubSpeakerLeft', 'disco', [0.9, 0.95, 0.9], [-1.72, 0.26, -1.45], 0],
+  ['right hi-fi bookshelf speaker', 'clubSpeakerRight', 'disco', [0.9, 0.95, 0.9], [1.72, 0.26, -1.45], Math.PI],
   ['workspace drafting table', 'workDesk', 'studio', [1.9, 1.8, 1.2], [0.05, 0.26, -1.08], 0],
   ['open laptop', 'laptop', 'studio', [0.62, 0.45, 0.58], [-0.12, 0.93, -1.25], 0],
   ['worn wooden bookshelf', 'bookcase', 'studio', [1.15, 2.0, 0.58], [1.45, 0.26, -1.5], 0],
@@ -778,7 +789,22 @@ async function loadRoomModels() {
   const jobs = assetTasks.map(async ([label, assetKey, roomId, size, position, rotation]) => {
     setLoadProgress(30 + (finished / total) * 66, 'Loading ' + label + '…');
     const result = await loadAsset(roomGroups[roomId], assetUrls[assetKey], size, position, rotation);
-    if (result) loadedAssetKeys.add(assetKey);
+    if (result) {
+      loadedAssetKeys.add(assetKey);
+      if (assetKey === 'discoBall') {
+        const parent = result.parent;
+        if (parent) {
+          const pivot = new THREE.Group();
+          pivot.name = 'animated mirror ball pivot';
+          pivot.position.copy(result.position);
+          result.position.set(0, 0, 0);
+          parent.remove(result);
+          pivot.add(result);
+          parent.add(pivot);
+          animatedObjects.push({ object: pivot, kind: 'mirror' });
+        }
+      }
+    }
     finished += 1;
     setLoadProgress(30 + (finished / total) * 66, finished === total ? 'Finishing the little details…' : 'Loading ' + label + '…');
     return result;
