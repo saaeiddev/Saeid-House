@@ -157,6 +157,123 @@ const textureLoader = new THREE.TextureLoader();
 function mat(color, roughness = 0.72, metalness = 0.02, extra = {}) {
   return new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 }
+
+const roomSurfaceTextures = new Map();
+
+function makeRoomTexture(key, baseColor, finish) {
+  if (roomSurfaceTextures.has(key)) return roomSurfaceTextures.get(key);
+  const canvasTexture = document.createElement('canvas');
+  canvasTexture.width = 512;
+  canvasTexture.height = 512;
+  const ctx = canvasTexture.getContext('2d');
+  ctx.fillStyle = baseColor;
+  ctx.fillRect(0, 0, 512, 512);
+
+  if (finish === 'wood') {
+    for (let row = 0; row < 8; row += 1) {
+      const y = row * 64;
+      ctx.fillStyle = row % 2 ? 'rgba(255,235,210,0.075)' : 'rgba(30,18,12,0.07)';
+      ctx.fillRect(0, y, 512, 64);
+      ctx.strokeStyle = 'rgba(40,25,17,0.28)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, y + 1);
+      ctx.lineTo(512, y + 1);
+      ctx.stroke();
+      for (let seam = 0; seam < 4; seam += 1) {
+        const x = seam * 128 + (row % 2) * 62;
+        ctx.strokeStyle = 'rgba(35,22,15,0.28)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y + 3);
+        ctx.lineTo(x, y + 61);
+        ctx.stroke();
+      }
+      for (let grain = 0; grain < 115; grain += 1) {
+        const gx = Math.random() * 512;
+        const gy = y + Math.random() * 64;
+        ctx.strokeStyle = Math.random() > 0.5 ? 'rgba(255,238,215,0.12)' : 'rgba(37,23,14,0.10)';
+        ctx.lineWidth = 1 + Math.random() * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.bezierCurveTo(gx + 24, gy - 3, gx + 55, gy + 4, gx + 90, gy + (Math.random() - 0.5) * 5);
+        ctx.stroke();
+      }
+    }
+  } else if (finish === 'tile') {
+    for (let y = 0; y < 512; y += 128) {
+      for (let x = 0; x < 512; x += 128) {
+        ctx.fillStyle = ((x + y) / 128) % 2 ? 'rgba(173,143,214,0.075)' : 'rgba(4,4,18,0.12)';
+        ctx.fillRect(x + 2, y + 2, 124, 124);
+        ctx.strokeStyle = 'rgba(188,163,232,0.20)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x + 3, y + 3, 122, 122);
+        const sheen = ctx.createLinearGradient(x, y, x + 120, y + 120);
+        sheen.addColorStop(0, 'rgba(255,255,255,0.08)');
+        sheen.addColorStop(0.5, 'rgba(255,255,255,0)');
+        sheen.addColorStop(1, 'rgba(8,6,20,0.16)');
+        ctx.fillStyle = sheen;
+        ctx.fillRect(x + 5, y + 5, 118, 118);
+      }
+    }
+  } else if (finish === 'concrete') {
+    for (let i = 0; i < 2600; i += 1) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      const radius = 0.4 + Math.random() * 3.8;
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(20,25,27,0.08)';
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    for (let i = 0; i < 42; i += 1) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      ctx.strokeStyle = 'rgba(32,38,40,0.11)';
+      ctx.lineWidth = 1 + Math.random() * 2;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + (Math.random() - 0.5) * 45, y + (Math.random() - 0.5) * 30);
+      ctx.stroke();
+    }
+  } else {
+    for (let i = 0; i < 9500; i += 1) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      ctx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.075)' : 'rgba(38,42,45,0.045)';
+      ctx.fillRect(x, y, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+    for (let i = 0; i < 30; i += 1) {
+      const x = Math.random() * 512;
+      const y = Math.random() * 512;
+      ctx.strokeStyle = 'rgba(90,95,98,0.035)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 50 + Math.random() * 90, y + (Math.random() - 0.5) * 8);
+      ctx.stroke();
+    }
+  }
+
+  const texture = new THREE.CanvasTexture(canvasTexture);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.RepeatWrapping;
+  texture.repeat.set(finish === 'plaster' ? 3 : 2, 2);
+  texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  texture.needsUpdate = true;
+  roomSurfaceTextures.set(key, texture);
+  return texture;
+}
+
+function makeRoomSurfaceMaterial(id, baseColor, finish, roughness) {
+  return new THREE.MeshStandardMaterial({
+    map: makeRoomTexture(id, baseColor, finish),
+    roughness,
+    metalness: finish === 'tile' ? 0.16 : 0.015
+  });
+}
+
 function addBox(parent, name, position, size, material, options = {}) {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]), material);
   mesh.name = name;
@@ -186,11 +303,13 @@ function addSphere(parent, name, position, radius, material, widthSegments = 24,
 }
 function addGlow(parent, position, color, intensity, distance, size = 0.12) {
   const light = new THREE.PointLight(color, intensity, distance, 2);
+  light.userData.keepWhenDetailed = true;
   light.position.set(position[0], position[1], position[2]);
   parent.add(light);
   if (size > 0) {
     const glowMaterial = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.65 });
     const orb = new THREE.Mesh(new THREE.SphereGeometry(size, 16, 12), glowMaterial);
+    orb.userData.keepWhenDetailed = true;
     orb.position.copy(light.position);
     parent.add(orb);
   }
@@ -207,6 +326,7 @@ function createWindow(parent, x, y, z, width, height, horizontal = true) {
   const frame = mat('#f4f2e9', 0.42);
   const glass = new THREE.MeshPhysicalMaterial({ color: '#b8d7e9', roughness: 0.16, metalness: 0.05, transparent: true, opacity: 0.68, transmission: 0.08 });
   const group = new THREE.Group();
+  group.userData.keepWhenDetailed = true;
   group.position.set(x, y, z);
   if (horizontal) {
     addBox(group, 'window glass', [0, 0, 0], [width, height, 0.055], glass, { castShadow: false });
@@ -238,10 +358,14 @@ function createRoomShell(id, cx, cz, floorColor, wallColor, trimColor, wallBackH
   roomGroups[id] = group;
   world.add(group);
 
-  addBox(group, id + ' room floor', [0, 0.13, 0], [4.38, 0.24, 4.0], mat(floorColor, 0.86));
+  const floorFinish = id === 'garage' ? 'concrete' : id === 'disco' ? 'tile' : 'wood';
+  const wallFinish = 'plaster';
+  const floorMaterial = makeRoomSurfaceMaterial(id + '-floor', floorColor, floorFinish, id === 'disco' ? 0.28 : 0.88);
+  const wallMaterial = makeRoomSurfaceMaterial(id + '-walls', wallColor, wallFinish, 0.93);
+  addBox(group, id + ' room floor', [0, 0.13, 0], [4.38, 0.24, 4.0], floorMaterial);
   addBox(group, id + ' floor edge', [0, 0.02, 0], [4.52, 0.12, 4.14], mat('#e9edf0', 0.58, 0.04));
-  addBox(group, id + ' back wall', [0, wallBackHeight / 2 + 0.19, -1.96], [4.38, wallBackHeight, 0.18], mat(wallColor, 0.87));
-  addBox(group, id + ' left wall', [-2.18, 1.31, 0], [0.18, 2.45, 3.95], mat(wallColor, 0.87));
+  addBox(group, id + ' back wall', [0, wallBackHeight / 2 + 0.19, -1.96], [4.38, wallBackHeight, 0.18], wallMaterial);
+  addBox(group, id + ' left wall', [-2.18, 1.31, 0], [0.18, 2.45, 3.95], wallMaterial);
   addBox(group, id + ' back wall cap', [0, wallBackHeight + 0.22, -1.95], [4.52, 0.08, 0.27], mat(trimColor, 0.53, 0.04));
   addBox(group, id + ' left wall cap', [-2.18, 2.57, 0], [0.27, 0.08, 4.1], mat(trimColor, 0.53, 0.04));
   addBox(group, id + ' skirting back', [0, 0.34, -1.85], [4.25, 0.16, 0.055], mat(trimColor, 0.55));
@@ -450,14 +574,17 @@ function createStudioRoom(group) {
     for (let i = 0; i < 6; i++) {
       const h = 0.25 + (i % 3) * 0.06;
       const book = addBox(group, 'book on shelf', [-1.75 + i * 0.22, 1.72 + row * 0.66 + h * 0.25, -1.85], [0.15, h, 0.24], mat(['#627f87', '#d59a68', '#718ca9', '#d4c3a0', '#718c6d', '#a87f83'][i], 0.78));
+      book.userData.keepWhenDetailed = true;
       book.rotation.z = i === 4 ? -0.08 : 0;
     }
   }
   addBox(group, 'framed abstract art', [1.35, 1.68, -1.86], [0.68, 0.78, 0.075], mat('#e9e5d8', 0.88));
   addBox(group, 'art inner canvas', [1.35, 1.68, -1.81], [0.55, 0.65, 0.016], mat('#d8e2d5', 0.8));
-  addCylinder(group, 'plant pot', [1.28, 0.51, 0.95], 0.16, 0.19, 0.28, mat('#b67858', 0.8));
+  const plantPot = addCylinder(group, 'plant pot', [1.28, 0.51, 0.95], 0.16, 0.19, 0.28, mat('#b67858', 0.8));
+  plantPot.userData.keepWhenDetailed = true;
   for (let i = 0; i < 5; i++) {
     const leaf = addSphere(group, 'plant leaf', [1.28 + Math.cos(i * 1.25) * 0.13, 0.85 + (i % 2) * 0.07, 0.95 + Math.sin(i * 1.25) * 0.1], 0.12, green);
+    leaf.userData.keepWhenDetailed = true;
     leaf.scale.set(0.65, 1.5, 0.6);
     leaf.rotation.z = (i - 2) * 0.27;
   }
@@ -495,9 +622,12 @@ function createBedroomRoom(group) {
     addBox(group, 'dresser drawer', [1.55, 0.42 + i * 0.2, -1.265], [0.72, 0.14, 0.035], mat('#b38a6a'));
     addSphere(group, 'dresser drawer knob', [1.55, 0.42 + i * 0.2, -1.23], 0.03, mat('#d7bc91', 0.36, 0.4));
   }
-  addBox(group, 'bedroom wall art', [0.35, 1.83, -1.855], [0.84, 0.62, 0.07], mat('#e9dfd0', 0.86));
-  addBox(group, 'wall art print', [0.35, 1.83, -1.81], [0.68, 0.46, 0.015], mat('#b6c4b5'));
-  addSphere(group, 'wall art sun', [0.48, 1.88, -1.79], 0.14, mat('#d5a77d', 0.82));
+  const bedroomArtFrame = addBox(group, 'bedroom wall art', [0.35, 1.83, -1.855], [0.84, 0.62, 0.07], mat('#e9dfd0', 0.86));
+  bedroomArtFrame.userData.keepWhenDetailed = true;
+  const bedroomArtPrint = addBox(group, 'wall art print', [0.35, 1.83, -1.81], [0.68, 0.46, 0.015], mat('#b6c4b5'));
+  bedroomArtPrint.userData.keepWhenDetailed = true;
+  const bedroomArtSun = addSphere(group, 'wall art sun', [0.48, 1.88, -1.79], 0.14, mat('#d5a77d', 0.82));
+  bedroomArtSun.userData.keepWhenDetailed = true;
   createWindow(group, 1.2, 1.49, -1.855, 0.85, 0.58);
   addGlow(group, [1.5, 1.4, 0.8], '#e9bd8f', 0.6, 3, 0.055);
   addRoomLabel(group, 'bedroom', 1.35, 1.62, '#c6a083');
